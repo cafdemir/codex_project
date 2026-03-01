@@ -103,8 +103,10 @@ USING (
 CREATE VIEW gm_case_scoped_member AS
 SELECT mp.member_id, mp.first_name, mp.last_name, mp.phone_masked
 FROM member_pii mp
-JOIN case_permissions cp ON cp.case_id = current_setting('app.case_id')::bigint
+JOIN cases c ON c.member_id = mp.member_id
+JOIN case_permissions cp ON cp.case_id = c.case_id
 WHERE cp.grantee_role = current_setting('app.role')
+  AND cp.case_id = current_setting('app.case_id')::bigint
   AND cp.is_active = true
   AND now() < cp.expires_at;
 ```
